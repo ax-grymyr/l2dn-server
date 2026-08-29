@@ -22,10 +22,15 @@ public sealed class TacticalBrain
         NpcStrategyDiagnosticsCollector diagnostics) =>
         DecideCore(perception, profile, strategy, state, decisionSequence, diagnostics);
 
+    internal NpcIntent? Decide(NpcPerceptionSnapshot perception, NpcIntelligenceProfile profile,
+        NpcStrategyDecision strategy, in NpcStrategyDirective directive, NpcBrainState state,
+        long decisionSequence, NpcStrategyDiagnosticsCollector? diagnostics = null) =>
+        DecideCore(perception, profile, strategy, state, decisionSequence, diagnostics,
+            directive: directive);
+
     /// <summary>
     /// Test/diagnostic seam: exercises the TacticalBrain → RetreatIntent mapping with scores
-    /// injected directly, bypassing the production evaluator path that has no retreat hint yet.
-    /// 4B.5.9 will wire these parameters from NpcStrategyDirective instead.
+    /// injected directly. Production adaptive callers obtain the same inputs from NpcStrategyDirective.
     /// </summary>
     internal NpcIntent? Decide(NpcPerceptionSnapshot perception, NpcIntelligenceProfile profile,
         NpcBrainState state, long decisionSequence,
@@ -36,7 +41,8 @@ public sealed class TacticalBrain
     private NpcIntent? DecideCore(NpcPerceptionSnapshot perception, NpcIntelligenceProfile profile,
         NpcStrategyDecision? strategy, NpcBrainState state, long decisionSequence,
         NpcStrategyDiagnosticsCollector? diagnostics,
-        int? suggestedRetreatRange = null, int maintainRangeScore = 0, int retreatScore = 0)
+        int? suggestedRetreatRange = null, int maintainRangeScore = 0, int retreatScore = 0,
+        NpcStrategyDirective? directive = null)
     {
         if (!profile.TacticalEnabled || !NpcPerceptionFacts.IsActorOperational(perception) ||
             perception.State.Combat.Flags.HasFlag(NpcCombatFlags.Casting) ||
@@ -67,7 +73,10 @@ public sealed class TacticalBrain
             : fighterPhysicalPreference
                 ? NpcStrategyCandidateEligibility.TacticalPreferenceSuppressed
                 : null;
-        NpcTacticalScore score = suggestedRetreatRange.HasValue
+        NpcTacticalScore score = directive is { } adaptiveDirective && strategy.HasValue
+            ? _evaluator.Evaluate(perception, profile, strategy.Value, in adaptiveDirective,
+                distance, targetCollisionRadius, diagnostics, offensiveSkillSuppression)
+            : suggestedRetreatRange.HasValue
             ? _evaluator.Evaluate(perception, profile, distance, targetCollisionRadius,
                 suggestedRetreatRange.Value, maintainRangeScore, retreatScore)
             : strategy.HasValue

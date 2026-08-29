@@ -50,6 +50,25 @@ internal readonly record struct NpcTacticalPolicy(
         strategy.Profile.HealHpPercent,
         strategy.EffectiveFleeHpPercent,
         strategy.EffectivePreferredRange);
+
+    public static NpcTacticalPolicy FromStrategy(
+        NpcStrategyDecision strategy,
+        in NpcStrategyDirective directive) => new(
+        StrategicDirectiveBuilder.ApplyBias(strategy.Profile.BasicAttackScore, directive.AttackBias),
+        StrategicDirectiveBuilder.ApplyBias(strategy.Profile.ApproachScore, directive.ApproachBias),
+        StrategicDirectiveBuilder.ApplyBias(
+            strategy.Profile.OffensiveSkillScore, directive.OffensiveSkillBias),
+        StrategicDirectiveBuilder.ApplyBias(strategy.Profile.HealScore, directive.HealBias),
+        StrategicDirectiveBuilder.ApplyBias(strategy.Profile.FleeScore, directive.FleeBias),
+        strategy.Profile.HealHpPercent,
+        strategy.EffectiveFleeHpPercent,
+        directive.PreferredRange,
+        MaintainRangeScore: directive.Posture == NpcStrategicPosture.ControlRange
+            ? StrategicDirectiveBuilder.ApplyBias(0, directive.RetreatBias)
+            : 0,
+        RetreatScore: directive.Posture is NpcStrategicPosture.Recover or NpcStrategicPosture.Disengage
+            ? StrategicDirectiveBuilder.ApplyBias(0, directive.RetreatBias)
+            : 0);
 }
 
 public sealed class TacticalActionEvaluator
@@ -77,10 +96,17 @@ public sealed class TacticalActionEvaluator
         EvaluateCore(perception, profile, NpcTacticalPolicy.FromStrategy(strategy), targetDistance,
             targetCollisionRadius, diagnostics, offensiveSkillSuppression);
 
+    internal NpcTacticalScore Evaluate(NpcPerceptionSnapshot perception, NpcIntelligenceProfile profile,
+        NpcStrategyDecision strategy, in NpcStrategyDirective directive, double targetDistance,
+        double targetCollisionRadius, NpcStrategyDiagnosticsCollector? diagnostics,
+        NpcStrategyCandidateEligibility? offensiveSkillSuppression = null) =>
+        EvaluateCore(perception, profile, NpcTacticalPolicy.FromStrategy(strategy, in directive),
+            targetDistance, targetCollisionRadius, diagnostics, offensiveSkillSuppression,
+            suggestedRetreatRange: directive.PreferredRange);
+
     /// <summary>
     /// Test/diagnostic seam: evaluates with explicit MaintainRange and Retreat scores injected.
-    /// Production callers use Baseline or FromStrategy (both default these scores to 0 = never selected).
-    /// In 4B.5.9, NpcStrategyDirective will fill these values via NpcTacticalPolicy.
+    /// Production adaptive callers obtain these scores from NpcStrategyDirective.
     /// </summary>
     internal NpcTacticalScore Evaluate(NpcPerceptionSnapshot perception, NpcIntelligenceProfile profile,
         double targetDistance, double targetCollisionRadius,
@@ -215,7 +241,9 @@ public sealed class TacticalActionEvaluator
                 // Target too far → approach with explicit range (score+1 makes priority explicit
                 // over the generic physical Approach without a retreat hint).
                 selected = Prefer(selected,
-                    new NpcTacticalScore(NpcTacticalAction.Approach, policy.ApproachScore + 1,
+                    new NpcTacticalScore(NpcTacticalAction.Approach,
+                        Math.Min(StrategicDirectiveBuilder.MaximumTacticalScore,
+                            policy.ApproachScore + 1),
                         null, retreatRange));
             }
             // else: in band [retreatRange-60, retreatRange+60] → no range movement emitted.
@@ -245,5 +273,7 @@ public sealed class TacticalActionEvaluator
         .FirstOrDefault();
 
     private static NpcTacticalScore Prefer(NpcTacticalScore current, NpcTacticalScore candidate) =>
-        candidate.Score > current.Score ? candidate : current;
+        current.Action == NpcTacticalAction.None || candidate.Score > current.Score
+            ? candidate
+            : current;
 }
