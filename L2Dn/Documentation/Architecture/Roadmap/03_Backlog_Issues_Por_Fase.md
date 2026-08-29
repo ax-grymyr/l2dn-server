@@ -98,7 +98,7 @@ Fuentes: [`00_Roadmap_Maestro.md`](00_Roadmap_Maestro.md), [`01_Plan_Implementac
 - [x] **NPC-4B5-06** (4B.5.5) — <code>NpcUtilityConsideration</code> + <code>NpcUtilityCurve</code> + <code>NpcPosturePriorTable</code> (internal Brain)
   - Criterio: curves validadas al startup (ordenadas, sin duplicados, [0,1000], ≥2 puntos) (4B5-A22).
   - Dep: NPC-4B5-05
-- [ ] **NPC-4B5-07** (4B.5.6) — <code>StrategicUtilityEvaluator</code> (media ponderada normalizada, fixed-point long)
+- [x] **NPC-4B5-07** (4B.5.6) — <code>StrategicUtilityEvaluator</code> (media ponderada normalizada, fixed-point long)
   - Criterio: 0–1000 sin saturación; denominador protegido (4B5-A14, A15).
   - Dep: NPC-4B5-06
 - [ ] **NPC-4B5-08** (4B.5.7) — <code>PostureEligibilityEvaluator</code> + <code>NpcPostureCandidateSet</code>
