@@ -41,16 +41,23 @@ internal readonly record struct NpcStrategyEvaluationContext(
 /// </summary>
 internal static class StrategyContextBuilder
 {
-    /// <summary>Tolerance band half-width for TargetWithinRange (to be promoted to config in 4B.5.8).</summary>
-    private const int RangeTolerance = 60;
+    /// <summary>Default tolerance band half-width for TargetWithinRange.</summary>
+    public const int DefaultRangeTolerance = 60;
 
     public static NpcStrategyEvaluationContext Build(
         NpcPerceptionSnapshot perception,
         NpcIntelligenceProfile profile,
         NpcStrategicPosture currentPosture = NpcStrategicPosture.Neutral,
         int timeInPostureTicks = 0,
-        int combatDurationTicks = 0)
+        int combatDurationTicks = 0,
+        int rangeTolerance = DefaultRangeTolerance)
     {
+        if (rangeTolerance < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(rangeTolerance), rangeTolerance,
+                "Range tolerance cannot be negative.");
+        }
+
         NpcPhysicalState physical = perception.State.Physical;
         NpcCombatFacts combat = perception.State.Combat;
 
@@ -77,8 +84,8 @@ internal static class StrategyContextBuilder
 
             if (preferredRange > 0)
             {
-                targetWithinRange = targetDistance >= preferredRange - RangeTolerance &&
-                    targetDistance <= preferredRange + RangeTolerance;
+                targetWithinRange = targetDistance >= preferredRange - rangeTolerance &&
+                    targetDistance <= preferredRange + rangeTolerance;
                 targetClose = targetDistance < preferredRange / 2;
                 targetFar = targetDistance > preferredRange * 3 / 2;
             }
@@ -144,4 +151,17 @@ internal static class StrategyContextBuilder
             CurrentPosture: currentPosture,
             TimeInPostureTicks: timeInPostureTicks);
     }
+
+    public static NpcStrategyEvaluationContext Build(
+        NpcPerceptionSnapshot perception,
+        NpcIntelligenceProfile profile,
+        in NpcStrategyState strategyState,
+        int combatDurationTicks = 0,
+        int rangeTolerance = DefaultRangeTolerance) => Build(
+        perception,
+        profile,
+        strategyState.CurrentPosture,
+        strategyState.GetTimeInPostureTicks(perception.Envelope.WorldTick),
+        combatDurationTicks,
+        rangeTolerance);
 }

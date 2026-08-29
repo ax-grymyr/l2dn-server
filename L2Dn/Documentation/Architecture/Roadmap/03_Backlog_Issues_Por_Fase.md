@@ -104,7 +104,7 @@ Fuentes: [`00_Roadmap_Maestro.md`](00_Roadmap_Maestro.md), [`01_Plan_Implementac
 - [x] **NPC-4B5-08** (4B.5.7) — <code>PostureEligibilityEvaluator</code> + <code>NpcPostureCandidateSet</code>
   - Criterio: hard constraints (Disengage ineligible si FleeNotAllowed); ineligible nunca seleccionada (4B5-A18).
   - Dep: NPC-4B5-07
-- [ ] **NPC-4B5-09** (4B.5.8) — <code>NpcStrategyState</code> + <code>PostureStabilityGate</code> (hysteresis + commitment)
+- [x] **NPC-4B5-09** (4B.5.8) — <code>NpcStrategyState</code> + <code>PostureStabilityGate</code> (hysteresis + commitment)
   - Criterio: HP 34↔36 no oscila; MinDuration respetado salvo Reflex Emergency (4B5-A4, A5).
   - Dep: NPC-4B5-08
 - [ ] **NPC-4B5-10** (4B.5.9) — <code>StrategicDirectiveBuilder</code> (postura → biases tácticos ±1000)
