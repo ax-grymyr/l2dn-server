@@ -101,7 +101,7 @@ Fuentes: [`00_Roadmap_Maestro.md`](00_Roadmap_Maestro.md), [`01_Plan_Implementac
 - [x] **NPC-4B5-07** (4B.5.6) — <code>StrategicUtilityEvaluator</code> (media ponderada normalizada, fixed-point long)
   - Criterio: 0–1000 sin saturación; denominador protegido (4B5-A14, A15).
   - Dep: NPC-4B5-06
-- [ ] **NPC-4B5-08** (4B.5.7) — <code>PostureEligibilityEvaluator</code> + <code>NpcPostureCandidateSet</code>
+- [x] **NPC-4B5-08** (4B.5.7) — <code>PostureEligibilityEvaluator</code> + <code>NpcPostureCandidateSet</code>
   - Criterio: hard constraints (Disengage ineligible si FleeNotAllowed); ineligible nunca seleccionada (4B5-A18).
   - Dep: NPC-4B5-07
 - [ ] **NPC-4B5-09** (4B.5.8) — <code>NpcStrategyState</code> + <code>PostureStabilityGate</code> (hysteresis + commitment)
