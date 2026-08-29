@@ -95,7 +95,7 @@ Fuentes: [`00_Roadmap_Maestro.md`](00_Roadmap_Maestro.md), [`01_Plan_Implementac
 - [ ] **NPC-4B5-05** (4B.5.4) — <code>NpcStrategyEvaluationContext</code> + <code>StrategyContextBuilder</code> (internal Brain)
   - Criterio: contexto derivado de percepción, sin I/O, zero allocation.
   - Dep: NPC-4B5-04
-- [ ] **NPC-4B5-06** (4B.5.5) — <code>NpcUtilityConsideration</code> + <code>NpcUtilityCurve</code> + <code>NpcPosturePriorTable</code> (internal Brain)
+- [x] **NPC-4B5-06** (4B.5.5) — <code>NpcUtilityConsideration</code> + <code>NpcUtilityCurve</code> + <code>NpcPosturePriorTable</code> (internal Brain)
   - Criterio: curves validadas al startup (ordenadas, sin duplicados, [0,1000], ≥2 puntos) (4B5-A22).
   - Dep: NPC-4B5-05
 - [ ] **NPC-4B5-07** (4B.5.6) — <code>StrategicUtilityEvaluator</code> (media ponderada normalizada, fixed-point long)
