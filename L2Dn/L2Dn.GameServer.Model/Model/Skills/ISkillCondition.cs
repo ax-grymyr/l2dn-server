@@ -8,6 +8,4 @@ namespace L2Dn.GameServer.Model.Skills;
 public interface ISkillCondition
 {
 	bool canUse(Creature caster, Skill skill, WorldObject? target);
-
-	bool ShouldSendFailureMessage(Skill skill) => true;
 }

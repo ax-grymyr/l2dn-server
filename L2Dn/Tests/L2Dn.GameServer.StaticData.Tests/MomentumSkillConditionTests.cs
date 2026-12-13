@@ -1,11 +1,15 @@
+using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Xml.Linq;
 using L2Dn.GameServer.Model;
 using L2Dn.GameServer.Model.Actor;
 using L2Dn.GameServer.Model.Actor.Stats;
 using L2Dn.GameServer.Model.Actor.Templates;
+using L2Dn.GameServer.Model.Effects;
 using L2Dn.GameServer.Model.Skills;
 using L2Dn.GameServer.Network.Enums;
 using L2Dn.GameServer.Network.OutgoingPackets;
+using L2Dn.GameServer.Scripts.Handlers.EffectHandlers;
 using L2Dn.GameServer.Scripts.Handlers.SkillConditionHandlers;
 using L2Dn.GameServer.Utilities;
 using L2Dn.Model.Enums;
@@ -14,6 +18,14 @@ namespace L2Dn.GameServer.StaticData.Tests;
 
 public sealed class MomentumSkillConditionTests
 {
+    private static readonly Action<Creature, Creature, Skill> TriggerAttackSkill =
+        typeof(TriggerSkillByAttack).GetMethod("TriggerAttackSkill", BindingFlags.NonPublic | BindingFlags.Static)!
+            .CreateDelegate<Action<Creature, Creature, Skill>>();
+
+    private static readonly Func<Creature, Skill, bool> CanTriggerAttackSkill =
+        typeof(TriggerSkillByAttack).GetMethod("CanTriggerAttackSkill", BindingFlags.NonPublic | BindingFlags.Static)!
+            .CreateDelegate<Func<Creature, Skill, bool>>();
+
     [Theory]
     [InlineData(1620, 3, 8)]
     [InlineData(6814, 8, 3)]
@@ -26,8 +38,8 @@ public sealed class MomentumSkillConditionTests
         RecordingCaster caster = new(player);
         Skill skill = CreateFocusSkill(skillId, skillLimit, triggered: true);
 
-        SkillCaster.triggerCast(caster, caster, skill);
-        SkillCaster.triggerCast(caster, caster, skill);
+        TriggerAttackSkill(caster, player, skill);
+        TriggerAttackSkill(caster, player, skill);
 
         Assert.Equal(cap, player.getCharges());
         Assert.False(caster.isSkillDisabled(skill));
@@ -35,7 +47,7 @@ public sealed class MomentumSkillConditionTests
 
         Charges(player).set(cap - 1);
 
-        Assert.True(skill.checkCondition(caster, caster, true));
+        Assert.True(CanTriggerAttackSkill(player, skill));
         Assert.Empty(caster.Messages);
     }
 
@@ -50,14 +62,31 @@ public sealed class MomentumSkillConditionTests
     }
 
     [Fact]
-    public void AutomaticSkillStillReportsAnUnrelatedFailedCondition()
+    public void AnAttackSkillWithOtherEffectsStillTriggersAtCapacity()
     {
-        RecordingCaster caster = new(CreatePlayer(charges: 0, playerLimit: 3));
+        Player player = CreatePlayer(charges: 3, playerLimit: 3);
         Skill skill = CreateFocusSkill(1620, skillLimit: 3, triggered: true);
-        skill.addCondition(SkillConditionScope.TARGET, new RejectingCondition());
+        skill.addEffect(EffectScope.SELF, new OtherEffect());
 
-        Assert.False(skill.checkCondition(caster, caster, true));
-        Assert.Equal(SystemMessageId.S1_CANNOT_BE_USED_THE_REQUIREMENTS_ARE_NOT_MET, Assert.Single(caster.Messages));
+        Assert.True(CanTriggerAttackSkill(player, skill));
+    }
+
+    [Theory]
+    [InlineData("01600-01699.xml", 1619)]
+    [InlineData("01600-01699.xml", 1620)]
+    [InlineData("06800-06899.xml", 6813)]
+    [InlineData("06800-06899.xml", 6814)]
+    public void AutomaticFocusTemplatesUseTheSilentEffectCap(string filename, int skillId)
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "DataPack", "stats", "skills", filename);
+        XDocument data = XDocument.Load(path);
+        XElement skill = Assert.Single(data.Root!.Elements("skill"), node => (int?)node.Attribute("id") == skillId);
+
+        Assert.True((bool?)skill.Element("isTriggeredSkill") == true);
+        Assert.DoesNotContain(skill.Descendants("condition"), node => (string?)node.Attribute("name") == "OpEnergyMax");
+        XElement focus = Assert.Single(skill.Element("effects")!.Elements("effect"));
+        Assert.Equal("FocusMomentum", (string?)focus.Attribute("name"));
+        Assert.Equal(Enumerable.Range(1, 8), focus.Element("maxCharges")!.Elements("value").Select(node => (int)node));
     }
 
     private static Skill CreateFocusSkill(int id, int skillLimit, bool triggered)
@@ -70,9 +99,16 @@ public sealed class MomentumSkillConditionTests
         parameters.set("isTriggeredSkill", triggered);
         Skill skill = new(parameters);
 
-        StatSet cap = new();
-        cap.set("amount", skillLimit);
-        skill.addCondition(SkillConditionScope.GENERAL, new OpEnergyMaxSkillCondition(cap));
+        StatSet focus = new();
+        focus.set("maxCharges", skillLimit);
+        skill.addEffect(EffectScope.GENERAL, new FocusMomentum(focus));
+        if (!triggered)
+        {
+            StatSet cap = new();
+            cap.set("amount", skillLimit);
+            skill.addCondition(SkillConditionScope.GENERAL, new OpEnergyMaxSkillCondition(cap));
+        }
+
         return skill;
     }
 
@@ -118,8 +154,5 @@ public sealed class MomentumSkillConditionTests
         }
     }
 
-    private sealed class RejectingCondition: ISkillCondition
-    {
-        public bool canUse(Creature caster, Skill skill, WorldObject? target) => false;
-    }
+    private sealed class OtherEffect: AbstractEffect;
 }
