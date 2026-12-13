@@ -1219,10 +1219,11 @@ public sealed class Skill: IIdentifiable
 			return false;
 		}
 
-		if (!checkConditions(SkillConditionScope.GENERAL, creature, @object) ||
-		    !checkConditions(SkillConditionScope.TARGET, creature, @object))
+		ISkillCondition? failedCondition = FindFailedCondition(SkillConditionScope.GENERAL, creature, @object) ??
+			FindFailedCondition(SkillConditionScope.TARGET, creature, @object);
+		if (failedCondition != null)
 		{
-			if (sendMessage &&
+			if (sendMessage && failedCondition.ShouldSendFailureMessage(this) &&
 			    !(creature == @object && isBad())) // Self targeted bad skills should not send a message.
 			{
 				SystemMessagePacket sm =
@@ -1693,23 +1694,27 @@ public sealed class Skill: IIdentifiable
 	 * @param target the target
 	 * @return {@code false} if at least one condition returns false, {@code true} otherwise
 	 */
-	public bool checkConditions(SkillConditionScope skillConditionScope, Creature caster, WorldObject? target)
+	public bool checkConditions(SkillConditionScope skillConditionScope, Creature caster, WorldObject? target) =>
+		FindFailedCondition(skillConditionScope, caster, target) == null;
+
+	private ISkillCondition? FindFailedCondition(SkillConditionScope skillConditionScope, Creature caster,
+		WorldObject? target)
 	{
 		List<ISkillCondition>? conditions = _conditionLists.get(skillConditionScope);
 		if (conditions == null)
 		{
-			return true;
+			return null;
 		}
 
 		foreach (ISkillCondition condition in conditions)
 		{
 			if (!condition.canUse(caster, this, target))
 			{
-				return false;
+				return condition;
 			}
 		}
 
-		return true;
+		return null;
 	}
 
 	public override string ToString()
