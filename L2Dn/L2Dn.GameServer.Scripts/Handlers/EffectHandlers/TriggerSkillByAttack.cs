@@ -176,7 +176,7 @@ public sealed class TriggerSkillByAttack: AbstractEffect
                 return;
 
             if (buffInfo == null || buffInfo.getSkill().getLevel() < triggerSkill.getLevel() || _renewDuration)
-                SkillCaster.triggerCast(@event.getAttacker(), (Creature)target, triggerSkill);
+                TriggerAttackSkill(@event.getAttacker(), (Creature)target, triggerSkill);
         }
         else // Multiple trigger skills.
         {
@@ -206,8 +206,27 @@ public sealed class TriggerSkillByAttack: AbstractEffect
             if (triggerSkill == null)
                 triggerSkill = _triggerSkills[0].getSkill();
 
-            SkillCaster.triggerCast(@event.getAttacker(), (Creature)target, triggerSkill);
+            TriggerAttackSkill(@event.getAttacker(), (Creature)target, triggerSkill);
         }
+    }
+
+    private static void TriggerAttackSkill(Creature attacker, Creature target, Skill skill)
+    {
+        if (CanTriggerAttackSkill(target, skill))
+            SkillCaster.triggerCast(attacker, target, skill);
+    }
+
+    private static bool CanTriggerAttackSkill(Creature target, Skill skill)
+    {
+        if (target is Player player && skill.isTriggeredSkill() &&
+            skill.getEffects(EffectScope.GENERAL) is [FocusMomentum momentum] &&
+            !skill.hasEffects(EffectScope.SELF) && !skill.hasEffects(EffectScope.PVP) &&
+            !skill.hasEffects(EffectScope.PVE))
+        {
+            return momentum.CanIncrease(player);
+        }
+
+        return true;
     }
 
     public override void onExit(Creature effector, Creature effected, Skill skill)
