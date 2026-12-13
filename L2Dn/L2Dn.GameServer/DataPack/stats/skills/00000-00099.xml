@@ -5287,6 +5287,7 @@
 					<value level="56">2284</value>
 					<value level="57">2303</value>
 				</power>
+				<chargeConsume>1</chargeConsume>
 				<overHit>true</overHit>
 				<criticalChance>5</criticalChance>
 			</effect>

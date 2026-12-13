@@ -151,22 +151,10 @@ public sealed class EnergyAttack: AbstractEffect
                 energyChargesBoost * pvpPveMod;
         }
 
-        double balanceMod = 1;
-        if (attacker.isPlayable())
-        {
-            balanceMod = effected.isPlayable()
-                ? Config.ClassBalance.PVP_ENERGY_SKILL_DAMAGE_MULTIPLIERS[attacker.getActingPlayer().getClassId()]
-                : Config.ClassBalance.PVE_ENERGY_SKILL_DAMAGE_MULTIPLIERS[attacker.getActingPlayer().getClassId()];
-        }
-
-        Player? effectedPlayer = effected.getActingPlayer();
-        if (effected.isPlayable() && effectedPlayer != null)
-        {
-            // TODO: why defence not used
-            defence *= attacker.isPlayable()
-                ? Config.ClassBalance.PVP_ENERGY_SKILL_DEFENCE_MULTIPLIERS[effectedPlayer.getClassId()]
-                : Config.ClassBalance.PVE_ENERGY_SKILL_DEFENCE_MULTIPLIERS[effectedPlayer.getClassId()];
-        }
+        var damageMultipliers = effected.isPlayable()
+            ? Config.ClassBalance.PVP_ENERGY_SKILL_DAMAGE_MULTIPLIERS
+            : Config.ClassBalance.PVE_ENERGY_SKILL_DAMAGE_MULTIPLIERS;
+        double balanceMod = damageMultipliers.GetValueOrDefault(attacker.getClassId(), 1.0);
 
         damage = Math.Max(0, damage * effector.getStat().getValue(Stat.PHYSICAL_SKILL_POWER, 1)) * balanceMod;
         effector.doAttack(damage, effected, skill, false, false, critical, false);
