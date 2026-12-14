@@ -28,23 +28,23 @@ Fuentes: [`00_Roadmap_Maestro.md`](00_Roadmap_Maestro.md), [`01_Plan_Implementac
 
 ### Nivel 1 — Tests sintéticos
 
-- [ ] **VAL-01** — Crear <code>NpcScenarioBuilder</code> en <code>L2Dn/Tests/L2Dn.Npc.Brain.Tests/</code>
+- [x] **VAL-01** — Crear <code>NpcScenarioBuilder</code> en <code>L2Dn/Tests/L2Dn.Npc.Brain.Tests/</code>
   - Entregable: builder fluente para <code>NpcPerceptionSnapshot</code> (CreateArcher/CreateMelee/CreateHealer + WithX()).
   - Criterio: API ergonómica; sin I/O; snapshot inmutable.
   - Dep: —
-- [ ] **VAL-02** — Tests de arquetipo Melee/Asalto (persecución, rango de parada, skills corto alcance, cambio por hate)
+- [x] **VAL-02** — Tests de arquetipo Melee/Asalto (persecución, rango de parada, skills corto alcance, cambio por hate)
   - Dep: VAL-01
-- [ ] **VAL-03** — Tests de arquetipo Ranged/Kiting (retroceder si objetivo < 200; distancia óptima 500–900)
+- [x] **VAL-03** — Tests de arquetipo Ranged/Kiting (retroceder si objetivo < 200; distancia óptima 500–900; 2 <code>Skip</code> esperan wiring 4B.5)
   - Dep: VAL-01
-- [ ] **VAL-04** — Tests de Hate multi-target (tanque 1000 hate vs mago 1200 hate a 800 u, sin oscilación)
+- [x] **VAL-04** — Tests de Hate multi-target (tanque 1000 hate vs mago 1200 hate a 800 u, sin oscilación)
   - Dep: VAL-01
-- [ ] **VAL-05** — Tests de Leash/retorno (soft-leash → timeout → <code>ReturnHomeIntent</code>)
+- [x] **VAL-05** — Tests de Leash/retorno (soft-leash → timeout → <code>ReturnHomeIntent</code>)
   - Dep: VAL-01
-- [ ] **VAL-06** — Tests Healer/soporte (curar aliados) — **forward-looking, marcar Skip con razón "requiere 4E"**
+- [x] **VAL-06** — Tests Healer/soporte (curar aliados) — **forward-looking, marcar Skip con razón "requiere 4E"**
   - Dep: NPC-4E-05
-- [ ] **VAL-07** — Tests reacción a Root/Silence (no emitir movimiento inútil / no castear) — **verificar + ampliar el Brain**
+- [x] **VAL-07** — Tests reacción a Root/Silence (no emitir movimiento inútil / no castear) — **verificar + ampliar el Brain**
   - Dep: verificar <code>MovementDisabled</code>/<code>AllSkillsDisabled</code> en Tactical
-- [ ] **VAL-08** — Cerrar cobertura: ≥ 25 tests unitarios sobre los 6 arquetipos
+- [x] **VAL-08** — Cerrar cobertura: ≥ 25 tests unitarios sobre los 6 arquetipos
   - Criterio: <code>L2Dn.Npc.Brain.Tests</code> + <code>L2Dn.Npc.Contracts.Tests</code> al 100%
 
 ### Nivel 2 — Laboratorios de spawn
@@ -79,7 +79,7 @@ Fuentes: [`00_Roadmap_Maestro.md`](00_Roadmap_Maestro.md), [`01_Plan_Implementac
 
 > Detalle: [`Fases/01_Fase_4B5_Stateful_Strategic_Utility.md`](Fases/01_Fase_4B5_Stateful_Strategic_Utility.md). Criterios 4B5-A1…A22.
 
-- [ ] **NPC-4B5-01** (4B.5.0) — Congelar Static Strategy V1 como baseline
+- [x] **NPC-4B5-01** (4B.5.0) — Congelar Static Strategy V1 como baseline
   - Criterio: Decision/Intent equivalence con Phase 4B (4B5-A1).
   - Dep: —
 - [x] **NPC-4B5-02** (4B.5.1) — <code>NpcReflexPolicy</code> (readonly record struct en Contracts) + resolver al spawn; ReflexBrain la consume
@@ -92,7 +92,7 @@ Fuentes: [`00_Roadmap_Maestro.md`](00_Roadmap_Maestro.md), [`01_Plan_Implementac
 - [x] **NPC-4B5-04** (4B.5.3) — <code>NpcStrategicPosture</code> + <code>NpcPostureTransitionReason</code> + <code>NpcStrategyDirective</code> (Contracts)
   - Criterio: enum de 5 posturas; transition reasons ≥ 12; directiva inmutable (4B5-A7, A17). ✓ Contracts.Tests 21/0.
   - Dep: NPC-4B5-03
-- [ ] **NPC-4B5-05** (4B.5.4) — <code>NpcStrategyEvaluationContext</code> + <code>StrategyContextBuilder</code> (internal Brain)
+- [x] **NPC-4B5-05** (4B.5.4) — <code>NpcStrategyEvaluationContext</code> + <code>StrategyContextBuilder</code> (internal Brain)
   - Criterio: contexto derivado de percepción, sin I/O, zero allocation.
   - Dep: NPC-4B5-04
 - [x] **NPC-4B5-06** (4B.5.5) — <code>NpcUtilityConsideration</code> + <code>NpcUtilityCurve</code> + <code>NpcPosturePriorTable</code> (internal Brain)
@@ -110,7 +110,7 @@ Fuentes: [`00_Roadmap_Maestro.md`](00_Roadmap_Maestro.md), [`01_Plan_Implementac
 - [x] **NPC-4B5-10** (4B.5.9) — <code>StrategicDirectiveBuilder</code> (postura → biases tácticos ±1000)
   - Criterio: Recover → HealBias>0, AttackBias<0; scores clamp [0,1000].
   - Dep: NPC-4B5-09
-- [ ] **NPC-4B5-11** (4B.5.10) — <code>NpcTieBreakPolicy</code> en TacticalActionEvaluator
+- [x] **NPC-4B5-11** (4B.5.10) — <code>NpcTieBreakPolicy</code> en TacticalActionEvaluator
   - Criterio: empate se resuelve por política explícita, no por orden de código (4B5-A9).
   - Dep: NPC-4B5-10
 - [ ] **NPC-4B5-12** (4B.5.11) — <code>NpcAdaptiveShadowState</code> (Shadow longitudinal keyed por NpcKey)
