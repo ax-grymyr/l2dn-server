@@ -26,6 +26,11 @@ public sealed class FocusMomentum: AbstractEffect
 
     public override bool isInstant() => true;
 
+    internal bool CanIncrease(Player player) => player.getCharges() < GetMaxCharges(player);
+
+    private int GetMaxCharges(Player player) =>
+        Math.Min(_maxCharges, (int)player.getStat().getValue(Stat.MAX_MOMENTUM, 1));
+
     public override void instant(Creature effector, Creature effected, Skill skill, Item? item)
     {
         Player? player = effected.getActingPlayer();
@@ -33,7 +38,7 @@ public sealed class FocusMomentum: AbstractEffect
             return;
 
         int currentCharges = player.getCharges();
-        int maxCharges = Math.Min(_maxCharges, (int)effected.getStat().getValue(Stat.MAX_MOMENTUM, 1));
+        int maxCharges = GetMaxCharges(player);
 
         if (currentCharges >= maxCharges)
         {
