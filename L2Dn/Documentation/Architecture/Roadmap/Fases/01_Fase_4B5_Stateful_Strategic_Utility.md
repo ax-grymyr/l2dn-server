@@ -639,6 +639,16 @@ PreferMobility     → Approach > MaintainRange > Retreat > Flee > Attack > Offe
 
 Configurable por Style. Explícito y testeable.
 
+```text
+Balanced            → PreferOffensive
+AggressivePressure  → PreferOffensive
+RangedControl       → PreferMobility
+Survival            → PreferDefensive
+```
+
+La política sólo participa cuando los scores son exactamente iguales. No modifica eligibility,
+no reemplaza el score y no se aplica al pipeline Static/Disabled de Fase 4B.
+
 ---
 
 ## 13. Strategy State (internal Brain)
